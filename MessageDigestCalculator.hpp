@@ -38,18 +38,13 @@ public:
   MessageDigestCalculator(const MessageDigestCalculator&) = delete;
   MessageDigestCalculator& operator= (const MessageDigestCalculator&) = delete;
 
-  MessageDigestCalculator(charv_t&);
+  MessageDigestCalculator(const charv_t&);
   arrh_t getMsgDigest() { return _h; }
 private:
-  void appendPaddingTo(charv_t&);
-  void appendZeroPaddingTo(charv_t&);
-  void appendOrigMsgSizeTo(charv_t&, const uint64_t);
-  bool isValidMsgSize(const charv_t&);
-
-  void calculateMsgDigest(charv_t&);
+  void calculateMsgDigest(const charv_t&);
   void calculatePartOfMsgDigest(const arrw_t&);
-  void fillW(arrw_t&, const charv_t&, charv_t::size_type);
-  void fillWFrom00To15(arrw_t&, const charv_t&, charv_t::size_type);
+  void fillW(arrw_t&, const char*);
+  void fillWFrom00To15(arrw_t&, const char*);
   void fillWFrom16To79(arrw_t&);
 
   uint32_t convertCharToUnsigned(const char);

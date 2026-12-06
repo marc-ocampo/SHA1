@@ -1,4 +1,5 @@
 #include "MessageDigestCalculator.hpp"
+#include <algorithm>
 #include <iostream>
 
 namespace sha1
@@ -21,81 +22,62 @@ void print(const std::vector<char>& input)
   std::cout << std::endl;
 }
 
-MessageDigestCalculator::MessageDigestCalculator(charv_t& input)
+MessageDigestCalculator::MessageDigestCalculator(const charv_t& input)
 {
-  appendPaddingTo(input);
-  if(!isValidMsgSize(input))
-  {
-    std::cout << "WRN: Invalid message size!" << std::endl;
-    return;
-  }
   calculateMsgDigest(input);
 }
 
-void MessageDigestCalculator::appendPaddingTo(charv_t& input)
+void MessageDigestCalculator::calculateMsgDigest(const charv_t& input)
 {
-  const uint64_t lengthInBits = input.size() * ELengthBitsInByte;
-  input.push_back(SHA1_PADDING);
-  appendZeroPaddingTo(input);
-  appendOrigMsgSizeTo(input, lengthInBits);
-}
+  const auto completeLength = input.size() - (input.size() % ESizeMInBytes);
 
-void MessageDigestCalculator::appendZeroPaddingTo(charv_t& input)
-{
-  auto msgLength = input.size() + sizeof(SHA1_PADDING);
-  auto remainingLength(0u);
-  do
+  for(charv_t::size_type idx = 0; idx < completeLength; idx += ESizeMInBytes)
   {
-    input.push_back(0);
-    remainingLength = (msgLength++ * ELengthBitsInByte) % ELengthBitsInMsgBlock;
+    fillW(w, input.data() + idx);
+    calculatePartOfMsgDigest(w);
   }
-  while(remainingLength != ELengthBitsInMsgBlock - ELengthBitsInOrigMsg);
-}
 
-void MessageDigestCalculator::appendOrigMsgSizeTo(charv_t& input, const uint64_t lengthInBits)
-{
-  // TODO: Explore memcpy/std::copy here to copy 64-bit len
-  // to the end of the input vector for better performance
-  for(auto idx = 0u; idx < (ELengthBitsInOrigMsg / ELengthBitsInByte); ++idx)
+  constexpr charv_t::size_type lengthBytes = ELengthBitsInOrigMsg / ELengthBitsInByte;
+  const auto remainingLength = input.size() - completeLength;
+  const charv_t::size_type finalBlockCount =
+    remainingLength + sizeof(SHA1_PADDING) + lengthBytes <= ESizeMInBytes ? 1 : 2;
+  const auto finalLengthOffset = finalBlockCount * ESizeMInBytes - lengthBytes;
+  std::array<char, ESizeMInBytes * 2> finalBlocks = {};
+
+  std::copy(input.begin() + completeLength, input.end(), finalBlocks.begin());
+  finalBlocks[remainingLength] = SHA1_PADDING;
+
+  const uint64_t lengthInBits = static_cast<uint64_t>(input.size()) * ELengthBitsInByte;
+  for(charv_t::size_type idx = 0; idx < lengthBytes; ++idx)
   {
-    const uint8_t entry = lengthInBits >> ((ELengthBitsInByte - 1 - idx) * ELengthBitsInByte);
-    input.push_back(entry);
+    const auto shift = (lengthBytes - 1 - idx) * ELengthBitsInByte;
+    finalBlocks[finalLengthOffset + idx] = static_cast<char>(lengthInBits >> shift);
   }
-}
 
-bool MessageDigestCalculator::isValidMsgSize(const charv_t& input)
-{
-  return (0 == (input.size() * ELengthBitsInByte) % ELengthBitsInMsgBlock);
-}
-
-void MessageDigestCalculator::calculateMsgDigest(charv_t& input)
-{
-  const auto len = input.size();
-
-  for(charv_t::size_type idx = 0; idx < len; idx += ESizeMInBytes)
+  for(charv_t::size_type idx = 0; idx < finalBlockCount * ESizeMInBytes; idx += ESizeMInBytes)
   {
-    fillW(w, input, idx);
+    fillW(w, finalBlocks.data() + idx);
     calculatePartOfMsgDigest(w);
   }
 }
 
-void MessageDigestCalculator::fillW(arrw_t& w, const charv_t& input, const charv_t::size_type blockOffset)
+void MessageDigestCalculator::fillW(arrw_t& w, const char* block)
 {
-  fillWFrom00To15(w, input, blockOffset);
+  fillWFrom00To15(w, block);
   fillWFrom16To79(w);
 }
 
-void MessageDigestCalculator::fillWFrom00To15(arrw_t& w, const charv_t& input, const charv_t::size_type blockOffset)
+void MessageDigestCalculator::fillWFrom00To15(arrw_t& w, const char* block)
 {
   const uint8_t MULT = sizeof(uint32_t) / sizeof(char);
 
   for(auto idx = 0u; idx < ESizeWFirstPart; ++idx)
   {
-    const auto byteIdx = blockOffset + idx * MULT;
-    w[idx] = convertCharToUnsigned(input[byteIdx]);
-    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(input[byteIdx + 1]);
-    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(input[byteIdx + 2]);
-    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(input[byteIdx + 3]);
+    const auto byteIdx = idx * MULT;
+    w[idx] = convertCharToUnsigned(block[byteIdx]);
+    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(block[byteIdx + 1]);
+    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(block[byteIdx + 2]);
+    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(block[byteIdx + 3]);
   }
 }
 
