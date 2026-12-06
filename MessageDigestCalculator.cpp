@@ -75,7 +75,7 @@ void MessageDigestCalculator::calculateMsgDigest(charv_t& input)
   for(auto idx = 0u; idx < len; idx += ESizeMInBytes)
   {
     arrm_t m;
-    std::copy(&input[idx], &input[idx + ESizeMInBytes], m.begin());
+    std::copy(input.begin() + idx, input.begin() + idx + ESizeMInBytes, m.begin());
 
     fillW(w, m);
     calculatePartOfMsgDigest(w);
