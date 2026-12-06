@@ -1,17 +1,33 @@
-EE 298K Project 1
+SHA-1 implementation  as part of the EE 298K requirements
+====================
 
-REFERENCES:
-http://en.wikipedia.org/wiki/SHA-1
-http://tools.ietf.org/html/rfc3174
+Requirements: CMake 3.13 or newer, a C++ compiler, Make, and Git.
 
-COMPILATION:
-0. Create ext folder
-1. Run download-ext script to clone google test and build it
-2. Go to the build folder (create the folder if needed) and run
-   cmake .. && make
+Build
+-----
 
-EXECUTION:
-1. For unit test, run the command below in the build folder
-   ./ut
-2. For the package, run the command below in the build folder
-   ./out <text-file>
+From the project directory, fetch the pinned GoogleTest dependency once:
+
+    sh ./download-ext
+
+Configure and build the Release binaries:
+
+    sh ./build.sh
+
+Run
+---
+
+The build outputs are in `build-release`. Run either executable from that
+directory:
+
+    cd build-release
+    ./ut
+    ./sha1 ../DummyFile.txt
+
+`ut` runs the unit tests. `sha1` prints the SHA-1 digest of the supplied file.
+
+References
+----------
+
+- http://en.wikipedia.org/wiki/SHA-1
+- http://tools.ietf.org/html/rfc3174
