@@ -72,36 +72,34 @@ void MessageDigestCalculator::calculateMsgDigest(charv_t& input)
 {
   const auto len = input.size();
 
-  for(auto idx = 0u; idx < len; idx += ESizeMInBytes)
+  for(charv_t::size_type idx = 0; idx < len; idx += ESizeMInBytes)
   {
-    arrm_t m;
-    std::copy(input.begin() + idx, input.begin() + idx + ESizeMInBytes, m.begin());
-
-    fillW(w, m);
+    fillW(w, input, idx);
     calculatePartOfMsgDigest(w);
   }
 }
 
-void MessageDigestCalculator::fillW(arrw_t& w, const arrm_t& m)
+void MessageDigestCalculator::fillW(arrw_t& w, const charv_t& input, const charv_t::size_type blockOffset)
 {
-  fillWFrom00To15(w, m);
-  fillWFrom16To79(w, m);
+  fillWFrom00To15(w, input, blockOffset);
+  fillWFrom16To79(w);
 }
 
-void MessageDigestCalculator::fillWFrom00To15(arrw_t& w, const arrm_t& m)
+void MessageDigestCalculator::fillWFrom00To15(arrw_t& w, const charv_t& input, const charv_t::size_type blockOffset)
 {
   const uint8_t MULT = sizeof(uint32_t) / sizeof(char);
 
   for(auto idx = 0u; idx < ESizeWFirstPart; ++idx)
   {
-    w[idx] = convertCharToUnsigned(m[idx * MULT]);
-    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(m[(idx * MULT) + 1]);
-    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(m[(idx * MULT) + 2]);
-    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(m[(idx * MULT) + 3]);
+    const auto byteIdx = blockOffset + idx * MULT;
+    w[idx] = convertCharToUnsigned(input[byteIdx]);
+    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(input[byteIdx + 1]);
+    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(input[byteIdx + 2]);
+    w[idx] = (w[idx] << ELengthBitsInByte) | convertCharToUnsigned(input[byteIdx + 3]);
   }
 }
 
-void MessageDigestCalculator::fillWFrom16To79(arrw_t& w, const arrm_t& m)
+void MessageDigestCalculator::fillWFrom16To79(arrw_t& w)
 {
   for(auto idx = static_cast<uint8_t>(ESizeWFirstPart); idx < ESizeW; ++idx)
   {

@@ -25,8 +25,9 @@ int main(int argc, char** argv)
   sha1::MessageDigestCalculator sha1Calc(parser.getFile());
 
   // aligns to bash sha1sum output
+  std::cout << "SHA1 Digest for file: " << argv[1] << std::endl;
   printHash(sha1Calc.getMsgDigest());
-  std::cout << argv[1] << std::endl;
+  std::cout << std::endl;
 
   return 0;
 }

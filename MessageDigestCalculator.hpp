@@ -32,7 +32,6 @@ class MessageDigestCalculator
 using charv_t = std::vector<char>;
 using arrh_t  = std::array<uint32_t, ESizeH>;
 using arrw_t  = std::array<uint32_t, ESizeW>;
-using arrm_t  = std::array<char, ESizeMInBytes>;
 
 public:
   MessageDigestCalculator() = delete;
@@ -49,9 +48,9 @@ private:
 
   void calculateMsgDigest(charv_t&);
   void calculatePartOfMsgDigest(const arrw_t&);
-  void fillW(arrw_t&, const arrm_t&);
-  void fillWFrom00To15(arrw_t&, const arrm_t&);
-  void fillWFrom16To79(arrw_t&, const arrm_t&);
+  void fillW(arrw_t&, const charv_t&, charv_t::size_type);
+  void fillWFrom00To15(arrw_t&, const charv_t&, charv_t::size_type);
+  void fillWFrom16To79(arrw_t&);
 
   uint32_t convertCharToUnsigned(const char);
   uint32_t circularLeftShift32(const uint32_t, const uint8_t);

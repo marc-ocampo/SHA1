@@ -15,3 +15,14 @@ TEST(TestMessageDigestCalculator, CheckMsgDigestWithFixedInput)
   const auto messageDigest = _sha1.getMsgDigest();
   EXPECT_TRUE(messageDigest == inputMsgDigest);
 }
+
+TEST(TestMessageDigestCalculator, CheckMsgDigestWithMultipleBlocks)
+{
+  const std::array<uint32_t, 5> expectedMsgDigest = {
+    0x7f900025, 0x7a4918d7, 0x072655ea, 0x468540cd, 0xcbd42e0c
+  };
+  std::vector<char> input(100, 'a');
+  sha1::MessageDigestCalculator calculator(input);
+
+  EXPECT_TRUE(calculator.getMsgDigest() == expectedMsgDigest);
+}

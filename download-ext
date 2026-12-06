@@ -1,9 +1,19 @@
 #!/usr/bin/env sh
+set -eu
 
-# clone and build googletest
-cd ext
-# git clone https://github.com/google/googletest.git
-git clone --depth 1 --branch v1.14.0 https://github.com/google/googletest.git
-mkdir googletest/build-gtest && cd googletest/build-gtest
-cmake .. && make
-cd ../../..
+ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+GOOGLETEST_DIR="$ROOT_DIR/ext/googletest"
+
+if [ -e "$GOOGLETEST_DIR" ]; then
+  VERSION=$(git -C "$GOOGLETEST_DIR" describe --tags --exact-match 2>/dev/null || true)
+  if [ "$VERSION" = "v1.14.0" ]; then
+    printf '%s\n' "GoogleTest v1.14.0 is already present."
+    exit 0
+  fi
+
+  printf '%s\n' "GoogleTest directory exists but is not checked out at v1.14.0; leaving it untouched." >&2
+  exit 1
+fi
+
+mkdir -p "$ROOT_DIR/ext"
+git clone --depth 1 --branch v1.14.0 https://github.com/google/googletest.git "$GOOGLETEST_DIR"
